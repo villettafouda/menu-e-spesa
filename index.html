@@ -221,7 +221,7 @@ select{width:100%;border:1px solid var(--line);border-radius:12px;background:var
 .add-extra{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
 .add-extra input[type=text]{flex:1;min-width:180px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:10px 12px;font-size:16px}
 .toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 22px);
-  background:var(--ink);color:var(--bg);padding:11px 20px;border-radius:99px;font-weight:600;opacity:0;pointer-events:none;transition:all .3s;z-index:60;max-width:90vw;text-align:center}
+  background:var(--ink);color:var(--bg);padding:11px 20px;border-radius:18px;line-height:1.35;font-weight:600;opacity:0;pointer-events:none;transition:all .3s;z-index:60;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
 /* ---------- modal ---------- */
@@ -239,9 +239,23 @@ select{width:100%;border:1px solid var(--line);border-radius:12px;background:var
 .sheet ol.steps li{padding:5px 0}
 .sheet .costline{display:flex;justify-content:space-between;background:var(--green-soft);border-radius:12px;padding:11px 14px;font-weight:700;margin-top:16px}
 
+.remove-extra{flex:none;border:1px solid var(--line);background:var(--surface2);border-radius:99px;padding:6px 12px;font-weight:600;font-size:13px;min-height:38px;color:var(--tomato)}
+details.fold summary{cursor:pointer;font-family:"Bricolage Grotesque","Public Sans",sans-serif;font-size:17px;font-weight:700;min-height:28px}
+details.fold summary::marker{color:var(--green)}
+details.fold>*:not(summary){margin-top:10px}
+.confirm-sheet{max-width:440px}
+.confirm-sheet p{color:var(--muted);margin:10px 0 0}
+.confirm-sheet .cta{justify-content:flex-end}
+.btn.danger{background:var(--tomato);color:#fff}
+@media(max-width:760px){
+  /* su telefono la testata grande sta solo in Imposta: toccando Menù,
+     Speciali o Spesa il contenuto scelto si vede subito */
+  body:not([data-view="setup"]) .hero{display:none}
+  body:not([data-view="setup"]) .tabs{margin-top:0}
+}
 footer{color:var(--muted);font-size:13.5px;padding:26px 0 10px;max-width:75ch}
 @media print{
-  .tabs,.menu-actions,.swap,.cta,.add-extra,.toast,.overlay{display:none!important}
+  .tabs,.menu-actions,.swap,.cta,.add-extra,.toast,.overlay,.remove-extra{display:none!important}
   section.view{display:block!important}
   body{padding-bottom:0;background:#fff}
   .day,.card,.items{box-shadow:none;break-inside:avoid}
@@ -249,7 +263,7 @@ footer{color:var(--muted);font-size:13.5px;padding:26px 0 10px;max-width:75ch}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto}}
 </style>
 </head>
-<body>
+<body data-view="setup">
 
 <header class="hero">
   <div class="hero-card">
@@ -288,6 +302,10 @@ footer{color:var(--muted);font-size:13.5px;padding:26px 0 10px;max-width:75ch}
   <p class="sub">Ognuno imposta la propria famiglia, il budget e il supermercato. Le porzioni dei bambini sono ridotte in base all'età, così quantità e costi restano realistici.</p>
   <p class="note" style="font-size:14.5px;margin:-6px 0 16px"><b>Salvataggio automatico su questo telefono:</b> famiglia, budget, supermercato, dieta, preferenze sulla frutta, scelta primo/secondo per pranzo e cena, pranzo di sabato e domenica, menù, ricette speciali e spunte della spesa restano salvati solo su questo dispositivo, senza account e senza essere condivisi con nessuno. Quando riapri la pagina ritrovi tutto esattamente come l'hai lasciato.</p>
 
+  <div class="cta" style="margin:0 0 16px">
+    <button class="btn" id="btn-genera-top">Genera il menù della settimana</button>
+    <button class="btn secondary" id="btn-genera-budget-top">Rigenera puntando al budget</button>
+  </div>
   <div class="grid cols2">
     <div class="card">
       <h3>La famiglia</h3>
@@ -349,8 +367,10 @@ footer{color:var(--muted);font-size:13.5px;padding:26px 0 10px;max-width:75ch}
         <button data-ex="maiale" aria-pressed="false">Niente maiale</button>
         <button data-ex="fruttaGuscio" aria-pressed="false">Frutta a guscio</button>
       </div>
-      <p class="note">Con “senza glutine” o “senza lattosio” sostituisco pasta, pane e latticini con le versioni dedicate, che costano un po' di più: lo vedi subito nella stima.</p>
-      <p class="hint" style="margin-top:16px">Frutta: scegli tu dove metterla. Sono due scelte separate e personali, salvate su questo telefono: a chi la frutta piace lascia “Sì”, a chi non piace nelle preparazioni mette “No”.</p>
+      <p class="note">Con “senza glutine” o “senza lattosio” sostituisco pasta, pane e latticini con le versioni dedicate, che costano un po' di più: lo vedi subito nella stima. Con “senza glutine” l'avena in lista è quella <b>certificata senza glutine</b>. Con “senza uova” escludo anche pasta fresca ripiena, sfoglie per lasagne/cannelloni, gnocchi e tagliatelle, che di solito contengono uova. Per allergie gravi controlla comunque sempre le etichette: ricette e prodotti confezionati possono cambiare.</p>
+      <details class="fold" style="margin-top:14px">
+      <summary>Avanzate · Frutta a colazione e nelle ricette</summary>
+      <p class="hint" style="margin-top:10px">Frutta: scegli tu dove metterla. Sono due scelte separate e personali, salvate su questo telefono: a chi la frutta piace lascia “Sì”, a chi non piace nelle preparazioni mette “No”.</p>
       <div class="fruit-row">
         <div class="lab">Frutta a colazione<small>Banana, mela, fragole, marmellata… nelle colazioni</small></div>
         <div class="seg" id="frutta-colazione-seg">
@@ -366,11 +386,12 @@ footer{color:var(--muted);font-size:13.5px;padding:26px 0 10px;max-width:75ch}
         </div>
       </div>
       <p class="note">Con “No” il menù viene rigenerato senza frutta in quella parte e la lista della spesa la include solo dove l'hai lasciata. Il limone non conta come frutta: resta nelle ricette e nella lista della spesa anche con “No”. I dolci della sezione Speciali restano sempre disponibili: quelli li scegli tu uno a uno.</p>
+      </details>
     </div>
 
-    <div class="card">
-      <h3>La settimana</h3>
-      <p class="hint">Quanti giorni e quali pasti vuoi pianificare?</p>
+    <details class="card fold">
+      <summary>Avanzate · La settimana: giorni, portate e tempo</summary>
+      <p class="hint" style="margin-top:10px">Quanti giorni e quali pasti vuoi pianificare?</p>
       <div class="seg" id="giorni-seg">
         <button data-giorni="5" aria-pressed="false">5 giorni</button>
         <button data-giorni="6" aria-pressed="false">6 giorni</button>
@@ -425,15 +446,15 @@ footer{color:var(--muted);font-size:13.5px;padding:26px 0 10px;max-width:75ch}
           <button class="switch" id="sw-pantry" role="switch" aria-checked="true" aria-label="Ho già olio, sale e spezie"></button>
         </div>
       </div>
-    </div>
+    </details>
   </div>
 
   <div class="cta">
     <button class="btn" id="btn-genera">Genera il menù della settimana</button>
     <button class="btn secondary" id="btn-genera-budget">Rigenera puntando al budget</button>
   </div>
-  <div class="card backup">
-    <h3>Copia di sicurezza (facoltativa)</h3>
+  <details class="card backup fold">
+    <summary>Copia di sicurezza (facoltativa)</summary>
     <p>Normalmente <b>non ti serve fare niente</b>: famiglia, budget, supermercato, menù, ricette speciali e spunte si salvano da soli su questo telefono e li ritrovi quando riapri la pagina. La copia su file serve solo se vuoi conservare quei dati fuori dal telefono, passarli a chi fa la spesa con te o ritrovarli su un altro telefono: scarichi il file qui e, quando serve, lo ricarichi con “Ripristina da file”. Non è la lista della spesa da stampare: quella la scarichi in formato .txt dalle sezioni Spesa e Speciali.</p>
     <div class="cta">
       <button class="btn secondary" id="btn-salva-file">Scarica copia di sicurezza su file</button>
@@ -441,12 +462,12 @@ footer{color:var(--muted);font-size:13.5px;padding:26px 0 10px;max-width:75ch}
       <button class="btn secondary" id="btn-cancella-dati">Cancella i dati salvati su questo telefono</button>
       <input type="file" id="file-ripristina" accept="application/json,.json" hidden>
     </div>
-  </div>
-  <div class="card backup">
-    <h3>Mettila in Home come un'app</h3>
+  </details>
+  <details class="card backup fold">
+    <summary>Mettila in Home come un'app</summary>
     <p>Su <b>iPhone</b>: apri questa pagina in Safari, tocca <b>Condividi</b> e poi <b>Aggiungi a Home</b>. Dovresti vedere l'icona della busta della spesa e il nome <b>Menù e spesa</b>: se il nome proposto fosse diverso, toccalo e correggilo prima di confermare con <b>Aggiungi</b>. Su <b>Android</b>: da Chrome tocca i tre puntini e scegli <b>Aggiungi a schermata Home</b> (o <b>Installa app</b>, se compare).</p>
     <p style="margin-top:8px">Dall'icona in Home la pagina si apre a schermo intero, come un'app vera. La prima volta impostala da lì — famiglia, budget, supermercato — così le tue scelte restano salvate in quella versione sul telefono.</p>
-  </div>
+  </details>
 </section>
 
 <!-- ================= MENU ================= -->
@@ -458,7 +479,7 @@ footer{color:var(--muted);font-size:13.5px;padding:26px 0 10px;max-width:75ch}
     <button class="btn secondary" id="btn-vai-spesa">Vai alla lista della spesa</button>
   </div>
   <div class="days" id="days"></div>
-  <p class="note">Ogni pasto ha la sua ricetta completa: tocca il nome del piatto (anche la colazione) per ingredienti scalati per la tua famiglia, preparazione passo passo, tempi e porzioni. Con “Cambia” sostituisci solo quel pasto — rispettando la portata scelta per pranzo e cena in Imposta — e la ricetta si aggiorna. I costi sono stime per il supermercato scelto.</p>
+  <p class="note">Ogni pasto ha la sua ricetta completa: tocca il nome del piatto (anche la colazione) per ingredienti scalati per la tua famiglia, preparazione passo passo, tempi e porzioni. Con “Cambia” sostituisci solo quel pasto — rispettando la portata scelta per pranzo e cena in Imposta — e la ricetta si aggiorna. Il costo del singolo piatto è quello degli ingredienti usati; il totale della settimana conta invece le confezioni intere da comprare, quindi è più alto della somma dei piatti.</p>
 </section>
 
 <!-- ================= SPECIALI ================= -->
@@ -490,7 +511,7 @@ footer{color:var(--muted);font-size:13.5px;padding:26px 0 10px;max-width:75ch}
     </div>
   </div>
   <div id="special-shopping"></div>
-  <p class="note">Le quantità sono calcolate per la tua famiglia, con un margine per le confezioni intere. I prezzi sono <b>stime indicative</b>: in negozio possono variare per città, punto vendita e offerte del momento.</p>
+  <p class="note">Nella lista trovi le <b>confezioni intere da comprare</b> (per esempio un panetto di burro da 250 g anche se ne usi 40 g) con accanto quanto ne usi davvero: il totale è la spesa alla cassa stimata, e quel che avanza resta per le volte dopo. I prezzi sono <b>stime indicative</b>: in negozio possono variare per città, punto vendita e offerte del momento.</p>
 </section>
 
 <!-- ================= SPESA ================= -->
@@ -513,7 +534,7 @@ footer{color:var(--muted);font-size:13.5px;padding:26px 0 10px;max-width:75ch}
     <input type="text" id="extra-input" placeholder="Aggiungi altro: detersivo, caffè, carta igienica…" aria-label="Aggiungi un articolo alla lista">
     <button class="btn secondary" type="submit">Aggiungi</button>
   </form>
-  <p class="note">Quantità calcolate per la tua famiglia; le stime includono un margine per le confezioni intere e i piccoli sprechi. Prezzi stimati e indicativi per il supermercato scelto: in negozio possono variare.</p>
+  <p class="note">Nella lista trovi le <b>confezioni intere da comprare</b> (per esempio una testa d'aglio o un panetto di burro da 250 g) con accanto quanto ne usi davvero nelle ricette: il totale stimato è quello alla cassa, e quel che avanza resta in dispensa per le settimane dopo. Prezzi stimati e indicativi per il supermercato scelto: in negozio possono variare.</p>
 </section>
 
 <footer>
@@ -533,6 +554,17 @@ footer{color:var(--muted);font-size:13.5px;padding:26px 0 10px;max-width:75ch}
     <ol class="steps" id="sheet-steps"></ol>
     <div class="costline"><span id="sheet-cost-lab"></span><span id="sheet-cost"></span></div>
     <div class="cta"><button class="btn secondary" id="sheet-swap">↻ Cambia questo piatto</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="confirm-overlay" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-msg">
+  <div class="sheet confirm-sheet">
+    <h3 id="confirm-title"></h3>
+    <p id="confirm-msg"></p>
+    <div class="cta">
+      <button class="btn secondary" id="confirm-cancel">Annulla</button>
+      <button class="btn" id="confirm-ok">Continua</button>
+    </div>
   </div>
 </div>
 
@@ -573,13 +605,16 @@ var MARKET_GROUPS=[
 ];
 var CATS={V:"Frutta e verdura",C:"Carne",P:"Pesce",L:"Latticini e uova",D:"Dispensa",B:"Pane e colazione",S:"Surgelati"};
 /* id: [nome, unità, prezzo medio €/kg o €/L o €/pz, categoria, tag]
-   tag: G glutine · L lattosio · M carne · W maiale · F pesce · E uova · N frutta a guscio · p dispensa di base */
+   tag: G glutine · L lattosio · M carne · W maiale · F pesce · E uova · N frutta a guscio · p dispensa di base
+   Pasta fresca ripiena (tortellini, ravioli), sfoglie per lasagne/cannelloni,
+   gnocchi, tagliatelle, savoiardi e biscotti sono marcati E: di solito
+   contengono uova, quindi "senza uova" li esclude sempre. */
 var ING={
  pasta:["Pasta secca","g",1.6,"D","G"], pastaSG:["Pasta senza glutine","g",4.6,"D",""],
  riso:["Riso","g",2.3,"D",""], couscous:["Cous cous","g",2.7,"D","G"], quinoa:["Quinoa","g",6.2,"D",""],
- polenta:["Farina di mais per polenta","g",1.7,"D",""], gnocchi:["Gnocchi di patate","g",3.4,"D","G"],
- tortellini:["Tortellini freschi","g",9.5,"L","G"], ravioli:["Ravioli ricotta e spinaci","g",10.5,"L","GL"],
- lasagne:["Sfoglie per lasagne","g",6.0,"D","G"], farina:["Farina 00","g",0.9,"D","Gp"],
+ polenta:["Farina di mais per polenta","g",1.7,"D",""], gnocchi:["Gnocchi di patate","g",3.4,"D","GE"],
+ tortellini:["Tortellini freschi","g",9.5,"L","GEL"], ravioli:["Ravioli ricotta e spinaci","g",10.5,"L","GLE"],
+ lasagne:["Sfoglie per lasagne","g",6.0,"D","GE"], farina:["Farina 00","g",0.9,"D","Gp"],
  passata:["Passata di pomodoro","ml",1.9,"D",""], pesto:["Pesto alla genovese","g",12,"D","NL"],
  olive:["Olive denocciolate","g",8,"D",""], capperi:["Capperi","g",12,"D",""],
  ceci:["Ceci in scatola (sgocciolati)","g",2.6,"D",""], fagioli:["Fagioli in scatola (sgocciolati)","g",2.6,"D",""],
@@ -597,7 +632,7 @@ var ING={
  patate:["Patate","g",1.2,"V",""], spinaci:["Spinaci freschi","g",3.8,"V",""], insalata:["Insalata mista","g",4.2,"V",""],
  cetriolo:["Cetrioli","g",2.1,"V",""], funghi:["Funghi champignon","g",4.6,"V",""], broccoli:["Broccoli","g",2.7,"V",""],
  cavolfiore:["Cavolfiore","g",2.3,"V",""], zucca:["Zucca","g",1.9,"V",""], fagiolini:["Fagiolini","g",3.6,"V",""],
- limone:["Limoni","pz",0.45,"V",""], basilico:["Basilico (mazzetto)","pz",1.1,"V",""], prezzemolo:["Prezzemolo (mazzetto)","pz",0.9,"V",""],
+ limone:["Limoni","pz",0.45,"V",""], basilico:["Basilico (mazzetto)","pz",1.1,"V",""], prezzemolo:["Prezzemolo (mazzetto)","pz",0.9,"V",""], rosmarino:["Rosmarino fresco (mazzetto)","pz",0.9,"V",""], salvia:["Salvia fresca (mazzetto)","pz",0.9,"V",""],
  mele:["Mele","g",2.3,"V",""], banane:["Banane","g",2.0,"V",""], arance:["Arance","g",2.1,"V",""],
  fragole:["Fragole","g",6.5,"V",""], mirtilli:["Mirtilli","g",13,"V",""],
  piselliS:["Piselli surgelati","g",2.7,"S",""], merluzzo:["Merluzzo surgelato","g",11.5,"S","F"],
@@ -621,11 +656,43 @@ var ING={
  polloIntero:["Pollo intero","g",5.2,"C","M"], calamari:["Calamari puliti","g",16,"P","F"],
  mascarpone:["Mascarpone","g",9.8,"L","L"], savoiardi:["Savoiardi","g",7.5,"B","GE"],
  cacao:["Cacao amaro","g",9,"D",""], caffe:["Caffè della moka","ml",4,"D",""],
- biscotti:["Biscotti secchi","g",4.8,"B","G"], finocchi:["Finocchi","g",2.2,"V",""],
+ biscotti:["Biscotti secchi","g",4.8,"B","GEL"], finocchi:["Finocchi","g",2.2,"V",""],
  vino:["Vino rosso da cucina","ml",4.5,"D",""]
 };
 var SUB_GLUTINE={pasta:"pastaSG",pane:"paneSG",piadine:"piadineSG",basePizza:"basePizzaSG",cereali:"avena"};
 var SUB_LATTOSIO={latte:"latteSL",yogurt:"yogurtSL",mozzarella:"mozzarellaSL",ricotta:"ricottaSL",panna:"pannaSL"};
+/* confezioni reali da comprare (nella stessa unità dell'ingrediente):
+   la lista della spesa arrotonda a confezioni intere, così non chiede
+   "10 g di aglio" o "40 g di burro" e il totale è quello alla cassa.
+   Per i freschi a peso si arrotonda a 50 g. */
+var PACKS={pasta:500,pastaSG:400,riso:1000,couscous:500,quinoa:400,polenta:500,gnocchi:500,
+ tortellini:250,ravioli:250,lasagne:250,farina:1000,passata:700,pesto:190,olive:300,capperi:100,
+ ceci:240,fagioli:240,lenticchie:500,mais:285,tonno:160,sgombro:125,acciughe:50,latteCocco:400,
+ soia:250,olio:750,aceto:500,spezie:50,zucchero:1000,miele:250,marmellata:340,cereali:500,avena:500,
+ noci:200,mandorle:200,piselliS:450,merluzzo:400,gamberi:300,uova:6,latte:1000,latteSL:1000,
+ yogurt:500,yogurtSL:500,mozzarella:125,mozzarellaSL:125,parmigiano:100,ricotta:250,ricottaSL:250,
+ feta:200,spalmabile:175,burro:250,panna:200,pannaSL:200,tofu:200,pane:500,paneSG:400,piadine:3,
+ piadineSG:2,basePizza:1,basePizzaSG:1,tagliatelle:250,mascarpone:250,savoiardi:200,cacao:75,
+ caffe:250,biscotti:400,vino:750,aglio:40,insalata:125,spinaci:200,fragole:250,mirtilli:125};
+function ingName(id){
+  if(id==="avena"&&S.esclusioni.glutine)return "Fiocchi d'avena certificati senza glutine";
+  return ING[id][0];
+}
+function ingPrice(id){
+  var price=ING[id][2];
+  if(id==="avena"&&S.esclusioni.glutine)price*=1.8; /* l'avena certificata costa di più */
+  return price;
+}
+function buyInfo(id,qty){
+  var pack=PACKS[id];
+  if(pack)return{buy:Math.ceil(qty/pack-1e-9)*pack,packs:Math.max(1,Math.ceil(qty/pack-1e-9)),packSize:pack};
+  if(ING[id][1]==="pz")return{buy:Math.ceil(qty-1e-9),packs:null,packSize:null};
+  return{buy:Math.ceil(qty/50-1e-9)*50,packs:null,packSize:null};
+}
+function buyPrice(id,qty,mult){
+  var b=buyInfo(id,qty);
+  return (ING[id][1]==="pz"?b.buy*ingPrice(id):b.buy/1000*ingPrice(id))*mult;
+}
 
 /* ricette: n nome · m P pranzo/C cena/E entrambi · t tipo · c portata
    (primo: pasta, riso, gnocchi, zuppe… · secondo: carne, pesce, uova e
@@ -639,7 +706,7 @@ var RECIPES=[
 {n:"Pasta broccoli e acciughe",m:"E",t:"pasta",c:"primo",min:20,kcal:540,k:0,ing:[["pasta",90],["broccoli",160],["acciughe",10],["aglio",5],["pane",15],["olio",10]],s:"Sbollenta le cimette di broccoli 4 minuti, poi saltale con aglio e acciughe schiacciate.|Tosta il pane sbriciolato in padella con un filo d'olio.|Salta la pasta con i broccoli e finisci con la mollica croccante."},
 {n:"Pasta funghi e panna",m:"E",t:"pasta",c:"primo",min:20,kcal:650,k:1,ing:[["pasta",90],["funghi",130],["panna",60],["prezzemolo",.2],["parmigiano",8],["aglio",4]],s:"Salta i funghi a fette in padella ben calda con aglio finché dorano.|Aggiungi la panna e fai restringere 2 minuti.|Unisci la pasta, prezzemolo tritato e parmigiano."},
 {n:"Pasta melanzane e mozzarella",m:"E",t:"pasta",c:"primo",min:30,kcal:620,k:1,ing:[["pasta",90],["melanzane",160],["passata",110],["mozzarella",50],["basilico",.2],["olio",10]],s:"Taglia le melanzane a cubetti, salale 10 minuti e poi dorale in padella.|Aggiungi la passata e cuoci 10 minuti.|Salta la pasta nel sugo e manteca con mozzarella a cubetti e basilico."},
-{n:"Pasta e ceci al rosmarino",m:"E",t:"pasta",c:"primo",min:25,kcal:600,k:1,ing:[["pasta",70],["ceci",130],["cipolla",30],["carote",40],["passata",50],["olio",8]],s:"Soffriggi cipolla e carota tritate, aggiungi ceci e passata.|Schiaccia una parte dei ceci per rendere il sugo cremoso.|Cuoci la pasta nel sugo allungando con acqua calda, come un risotto."},
+{n:"Pasta e ceci al rosmarino",m:"E",t:"pasta",c:"primo",min:25,kcal:600,k:1,ing:[["pasta",70],["ceci",130],["cipolla",30],["carote",40],["passata",50],["rosmarino",.25],["olio",8]],s:"Soffriggi cipolla e carota tritate con un rametto di rosmarino, aggiungi ceci e passata.|Schiaccia una parte dei ceci per rendere il sugo cremoso.|Cuoci la pasta nel sugo allungando con acqua calda, come un risotto."},
 {n:"Pasta salmone e zucchine",m:"E",t:"pasta",c:"primo",min:20,kcal:660,k:0,ing:[["pasta",90],["salmone",70],["zucchine",100],["panna",40],["cipolla",20]],s:"Salta le zucchine a rondelle con la cipolla.|Aggiungi il salmone a cubetti per 2-3 minuti, poi la panna.|Manteca la pasta nel condimento e servi subito."},
 {n:"Pasta salsiccia e peperoni",m:"C",t:"pasta",c:"primo",min:30,kcal:720,k:0,ing:[["pasta",90],["salsiccia",70],["peperoni",110],["cipolla",30],["passata",60]],s:"Sbriciola la salsiccia e rosolala in padella.|Aggiungi peperoni a strisce e cipolla, cuoci 10 minuti, poi la passata.|Salta la pasta nel sugo e servi ben calda."},
 {n:"Risotto alla zucca",m:"C",t:"vegetariano",c:"primo",min:35,kcal:580,k:1,ing:[["riso",80],["zucca",190],["cipolla",30],["parmigiano",15],["burro",10]],s:"Soffriggi la cipolla, aggiungi la zucca a cubetti e falla ammorbidire.|Tosta il riso e cuocilo aggiungendo acqua calda poco alla volta.|Manteca fuori dal fuoco con burro e parmigiano."},
@@ -680,7 +747,7 @@ var RECIPES=[
 {n:"Cavolfiore gratinato",m:"C",t:"vegetariano",c:"secondo",min:35,kcal:480,k:1,ing:[["cavolfiore",260],["latte",110],["farina",12],["parmigiano",16],["pane",40],["burro",7]],s:"Sbollenta le cimette di cavolfiore 6 minuti.|Prepara una besciamella leggera con burro, farina e latte.|Copri il cavolfiore, spolvera di parmigiano e gratina a 200° per 15 minuti."},
 {n:"Insalata greca con pane",m:"P",t:"vegetariano",c:"secondo",min:10,kcal:540,k:0,ing:[["feta",70],["pomodori",160],["cetriolo",130],["olive",30],["cipolla",25],["pane",60],["olio",10]],s:"Taglia pomodori e cetriolo a pezzi grandi, la cipolla a fettine.|Aggiungi olive e feta a cubetti sopra, senza mescolare troppo.|Condisci con olio e sale; servi col pane."},
 {n:"Caprese con prosciutto e pane",m:"P",t:"carne",c:"secondo",min:10,kcal:590,k:1,ing:[["mozzarella",115],["pomodori",170],["prosciutto",45],["basilico",.3],["pane",60],["olio",8]],s:"Affetta mozzarella e pomodori e alternali nel piatto.|Aggiungi prosciutto e foglie di basilico.|Condisci con olio e sale; servi col pane."},
-{n:"Ravioli ricotta e spinaci burro e salvia",m:"E",t:"pasta",c:"primo",min:12,kcal:640,k:1,ing:[["ravioli",185],["burro",15],["parmigiano",10]],s:"Sciogli il burro in padella a fuoco basso finché profuma di nocciola.|Cuoci i ravioli in acqua salata per il tempo indicato.|Saltali nel burro con un po' d'acqua di cottura e parmigiano."},
+{n:"Ravioli ricotta e spinaci burro e salvia",m:"E",t:"pasta",c:"primo",min:12,kcal:640,k:1,ing:[["ravioli",185],["burro",15],["salvia",.25],["parmigiano",10]],s:"Sciogli il burro in padella a fuoco basso con le foglie di salvia finché profuma di nocciola.|Cuoci i ravioli in acqua salata per il tempo indicato.|Saltali nel burro con un po' d'acqua di cottura e parmigiano."},
 {n:"Pasta e fagioli",m:"C",t:"zuppa",c:"primo",min:30,kcal:610,k:1,ing:[["pasta",60],["fagioli",150],["passata",75],["cipolla",30],["carote",45],["olio",8]],s:"Soffriggi cipolla e carota, aggiungi fagioli e passata.|Schiaccia parte dei fagioli e allunga con acqua calda.|Cuoci la pasta direttamente nella zuppa e servi con olio a crudo."},
 {n:"Frittata di patate e cipolle",m:"C",t:"vegetariano",c:"secondo",min:30,kcal:580,k:1,ing:[["uova",3],["patate",190],["cipolla",40],["parmigiano",10],["insalata",50]],s:"Cuoci patate a fette e cipolla in padella con olio finché morbide.|Versa le uova sbattute con parmigiano e sale.|Cuoci coperto a fuoco basso, gira e servi con insalata."},
 {n:"Pasta pancetta e piselli",m:"E",t:"pasta",c:"primo",min:18,kcal:700,k:1,ing:[["pasta",90],["pancetta",45],["piselliS",80],["cipolla",25],["parmigiano",10]],s:"Rosola la pancetta con la cipolla finché croccante.|Aggiungi i piselli con un po' d'acqua e cuoci 5 minuti.|Salta la pasta nel condimento e manteca col parmigiano."},
@@ -746,13 +813,13 @@ var SPECIALS=[
 {n:"Risotto gamberi e limone",o:"Feste",t:"pesce",min:35,prep:15,cook:20,kcal:640,k:0,ing:[["riso",80],["gamberi",110],["limone",.5],["cipolla",25],["burro",10],["prezzemolo",.2],["olio",6]],s:"Soffriggi la cipolla tritata in olio e metà burro.|Tosta il riso 2 minuti, poi cuocilo aggiungendo acqua calda salata poco alla volta.|A 5 minuti dalla fine unisci i gamberi sgusciati.|Manteca fuori dal fuoco col burro rimasto, scorza e succo di limone e prezzemolo."},
 {n:"Cannelloni ricotta e spinaci",o:"Feste",t:"vegetariano",min:55,prep:30,cook:25,kcal:720,k:1,ing:[["lasagne",60],["ricotta",130],["spinaci",110],["passata",110],["latte",120],["farina",12],["parmigiano",15],["burro",8]],s:"Sbollenta gli spinaci, strizzali bene e tritali; mescolali con ricotta, parmigiano e sale.|Sbollenta le sfoglie 1 minuto, farciscile e arrotolale a cannelloni.|Prepara una besciamella leggera con burro, farina e latte.|Disponi i cannelloni su uno strato di passata, copri con besciamella e parmigiano e inforna a 190° per 25 minuti."},
 {n:"Parmigiana di melanzane",o:"Weekend",t:"vegetariano",min:60,prep:35,cook:25,kcal:680,k:1,ing:[["melanzane",280],["passata",140],["mozzarella",90],["parmigiano",20],["farina",20],["basilico",.3],["olio",15]],s:"Taglia le melanzane a fette, salale e lasciale spurgare 20 minuti, poi asciugale e infarinale leggermente.|Dorate in padella con poco olio (o in forno a 200° per 15 minuti) e prepara un sugo di pomodoro e basilico.|Alterna in teglia melanzane, sugo, mozzarella e parmigiano per 2-3 strati.|Inforna a 190° per 25 minuti e lascia riposare 10 minuti prima di servire."},
-{n:"Arrosto di manzo con patate e rosmarino",o:"Feste",t:"carne",min:95,prep:20,cook:75,kcal:780,k:1,ing:[["manzoArrosto",190],["patate",240],["carote",70],["cipolla",40],["vino",80],["olio",10],["spezie",3]],s:"Lega l'arrosto se serve, salalo e rosolalo in casseruola con olio su tutti i lati.|Aggiungi cipolla e carote a pezzi, sfuma col vino e lascia evaporare.|Copri e cuoci a fuoco basso circa 60 minuti, girando ogni tanto e bagnando col fondo.|Aggiungi le patate a spicchi negli ultimi 35 minuti; fai riposare la carne 10 minuti prima di affettarla."},
+{n:"Arrosto di manzo con patate e rosmarino",o:"Feste",t:"carne",min:95,prep:20,cook:75,kcal:780,k:1,ing:[["manzoArrosto",190],["patate",240],["carote",70],["cipolla",40],["vino",80],["rosmarino",.5],["olio",10],["spezie",3]],s:"Lega l'arrosto se serve, salalo e rosolalo in casseruola con olio e un rametto di rosmarino su tutti i lati.|Aggiungi cipolla e carote a pezzi, sfuma col vino e lascia evaporare.|Copri e cuoci a fuoco basso circa 60 minuti, girando ogni tanto e bagnando col fondo.|Aggiungi le patate a spicchi negli ultimi 35 minuti; fai riposare la carne 10 minuti prima di affettarla."},
 {n:"Pollo arrosto intero con patate",o:"Weekend",t:"carne",min:80,prep:15,cook:65,kcal:760,k:1,ing:[["polloIntero",380],["patate",230],["limone",.5],["aglio",5],["olio",10],["spezie",3]],s:"Asciuga il pollo, salalo dentro e fuori e metti nella cavità mezzo limone e l'aglio schiacciato.|Massaggialo con olio e spezie e disponilo in teglia con le patate a spicchi condite.|Inforna a 200° per circa 60 minuti, bagnando ogni tanto col sughetto.|Lascia riposare 10 minuti, poi taglia a pezzi e servi con le patate."},
 {n:"Orata al forno con finocchi e arancia",o:"Feste",t:"pesce",min:45,prep:15,cook:30,kcal:620,k:0,ing:[["orata",280],["finocchi",150],["arance",90],["patate",180],["olio",10]],s:"Affetta finocchi e patate sottili e disponili in teglia con olio e sale; inforna 15 minuti a 200°.|Adagia sopra le orate pulite, con fette d'arancia nella pancia e sopra.|Cuoci altri 20 minuti finché la polpa si stacca dalla lisca.|Servi con le verdure e il sughetto all'arancia della teglia."},
 {n:"Calamari fritti con insalata",o:"Weekend",t:"pesce",min:30,prep:15,cook:15,kcal:640,k:1,ing:[["calamari",190],["farina",35],["limone",.5],["insalata",60],["olio",20]],s:"Taglia i calamari ad anelli, asciugali molto bene e infarinali scuotendo l'eccesso.|Friggi in olio ben caldo pochi alla volta, 2 minuti, finché dorati e croccanti.|Scola su carta assorbente e sala subito.|Servi con spicchi di limone e insalata condita con olio e sale."},
 {n:"Salmone in crosta di mandorle e zucchine",o:"Feste",t:"pesce",min:30,prep:12,cook:18,kcal:700,k:0,ing:[["salmone",160],["mandorle",20],["pane",30],["limone",.4],["zucchine",140],["olio",8]],s:"Trita mandorle e mollica di pane con scorza di limone e un pizzico di sale.|Disponi i filetti di salmone in teglia, coprili con la crosta premendo piano e aggiungi le zucchine a rondelle intorno.|Inforna a 200° per 15-18 minuti, finché la crosta è dorata.|Servi con una spruzzata di limone."},
-{n:"Tiramisù classico",o:"Feste",t:"dolce",min:30,prep:30,cook:0,kcal:520,k:0,ing:[["mascarpone",110],["savoiardi",55],["uova",1],["zucchero",35],["caffe",70],["cacao",6]],s:"Monta i tuorli con lo zucchero finché chiari e spumosi, poi unisci il mascarpone.|Monta gli albumi a neve e incorporali delicatamente dal basso verso l'alto.|Inzuppa i savoiardi nel caffè freddo (un attimo per lato) e alterna strati di biscotti e crema.|Riposa in frigo almeno 4 ore; spolvera col cacao solo al momento di servire."},
-{n:"Cheesecake ai frutti di bosco senza cottura",o:"Weekend",t:"dolce",min:25,prep:25,cook:0,kcal:480,k:1,ing:[["biscotti",55],["burro",25],["spalmabile",110],["yogurt",80],["fragole",60],["mirtilli",40],["zucchero",25],["limone",.3]],s:"Sbriciola i biscotti, mescolali col burro fuso e compatta la base in una tortiera; riposa in frigo 20 minuti.|Mescola formaggio spalmabile, yogurt, zucchero e succo di limone fino a crema liscia.|Versa la crema sulla base e livella.|Riposa in frigo almeno 3 ore e completa con fragole e mirtilli prima di servire."},
+{n:"Tiramisù classico",o:"Feste",t:"dolce",min:30,prep:30,cook:0,riposo:"almeno 4 ore in frigo",kcal:520,k:0,ing:[["mascarpone",110],["savoiardi",55],["uova",1],["zucchero",35],["caffe",70],["cacao",6]],s:"Monta i tuorli con lo zucchero finché chiari e spumosi, poi unisci il mascarpone.|Monta gli albumi a neve e incorporali delicatamente dal basso verso l'alto.|Inzuppa i savoiardi nel caffè freddo (un attimo per lato) e alterna strati di biscotti e crema.|Riposa in frigo almeno 4 ore; spolvera col cacao solo al momento di servire."},
+{n:"Cheesecake ai frutti di bosco senza cottura",o:"Weekend",t:"dolce",min:25,prep:25,cook:0,riposo:"almeno 3 ore in frigo",kcal:480,k:1,ing:[["biscotti",55],["burro",25],["spalmabile",110],["yogurt",80],["fragole",60],["mirtilli",40],["zucchero",25],["limone",.3]],s:"Sbriciola i biscotti, mescolali col burro fuso e compatta la base in una tortiera; riposa in frigo 20 minuti.|Mescola formaggio spalmabile, yogurt, zucchero e succo di limone fino a crema liscia.|Versa la crema sulla base e livella.|Riposa in frigo almeno 3 ore e completa con fragole e mirtilli prima di servire."},
 {n:"Torta di mele e cannella",o:"Weekend",t:"dolce",min:55,prep:20,cook:35,kcal:430,k:1,ing:[["mele",190],["farina",75],["zucchero",55],["uova",1],["burro",45],["latte",40],["spezie",2],["limone",.3]],s:"Sbuccia le mele, tagliale a fettine e irrorale col succo di limone.|Monta uova e zucchero, unisci burro fuso, latte, farina e cannella.|Incorpora metà delle mele a cubetti e versa in tortiera imburrata; disponi il resto a raggiera sopra.|Inforna a 180° per 35 minuti, finché dorata e asciutta allo stecchino."}
 ];
 /* ================= stato ================= */
@@ -796,7 +863,7 @@ function hasFruit(item){
 function allowed(item,ignoreTempo,fruitScope){
   /* fruitScope: "colazione" rispetta fruttaColazione, "pasti" rispetta
      fruttaPasti, "speciale" come i pasti ma i dolci restano sempre
-     scegliibili uno a uno */
+     sceglibili uno a uno */
   if(fruitScope==="colazione"&&!S.fruttaColazione&&hasFruit(item))return false;
   if(fruitScope==="pasti"&&!S.fruttaPasti&&hasFruit(item))return false;
   if(fruitScope==="speciale"&&!S.fruttaPasti&&item.t!=="dolce"&&hasFruit(item))return false;
@@ -809,18 +876,24 @@ function allowed(item,ignoreTempo,fruitScope){
   if(!ignoreTempo&&item.min&&S.tempo>0&&item.min>S.tempo)return false;
   return true;
 }
-function itemCost(item,mult){ /* costo per porzione adulta, prezzi base */
+function settingsKey(){
+  return [S.dieta,S.tempo,S.fruttaPasti,S.fruttaColazione,S.pantry,JSON.stringify(S.esclusioni)].join("|");
+}
+function itemCost(item,mult){ /* costo degli ingredienti usati, per porzione adulta */
+  var key=settingsKey();
+  if(item._costKey===key)return item._cost*(mult||1);
   var c=0;
   item.ing.forEach(function(pair){
     var id=resolveId(pair[0]),g=ING[id];
     if(S.pantry&&g[4].indexOf("p")>=0)return;
-    c+=g[1]==="pz"?pair[1]*g[2]:pair[1]/1000*g[2];
+    c+=g[1]==="pz"?pair[1]*ingPrice(id):pair[1]/1000*ingPrice(id);
   });
-  return c*1.18*(mult||1); /* margine per confezioni intere e piccoli sprechi */
+  item._costKey=key;item._cost=c;
+  return c*(mult||1);
 }
 function mealEquiv(dayIdx,meal){
   var e=equiv();
-  if(meal==="cena"&&S.avanzi&&S.pasti==="entrambi"&&dayIdx+1<menu.length&&menu[dayIdx+1].pranzo==="avanzi")e*=1.55;
+  if(meal==="cena"&&S.avanzi&&S.pasti==="entrambi"&&dayIdx+1<menu.length&&menu[dayIdx+1].pranzo==="avanzi")e*=2; /* dose doppia: cena + pranzo di avanzi per la stessa famiglia */
   return e;
 }
 function mealCost(dayIdx,meal){
@@ -829,16 +902,36 @@ function mealCost(dayIdx,meal){
   var item=meal==="colazione"?BREAKFASTS[idx]:RECIPES[idx];
   return itemCost(item)*mealEquiv(dayIdx,meal)*market().mult;
 }
-function weekTotal(mult){
-  var tot=0;
+function weekAggregate(){
+  var agg={};
   menu.forEach(function(d,i){
     ["colazione","pranzo","cena"].forEach(function(m){
       var idx=d[m];if(idx===null||idx===undefined||idx==="avanzi")return;
-      var item=m==="colazione"?BREAKFASTS[idx]:RECIPES[idx];
-      tot+=itemCost(item)*mealEquiv(i,m)*(mult===undefined?market().mult:mult);
+      var item=m==="colazione"?BREAKFASTS[idx]:RECIPES[idx],e=mealEquiv(i,m);
+      item.ing.forEach(function(pair){
+        var id=resolveId(pair[0]);
+        if(S.pantry&&ING[id][4].indexOf("p")>=0)return;
+        agg[id]=(agg[id]||0)+pair[1]*e;
+      });
     });
   });
+  return agg;
+}
+function packTotal(agg,mult){
+  var tot=0;
+  Object.keys(agg).forEach(function(id){tot+=buyPrice(id,agg[id],mult)});
   return tot;
+}
+function itemsFromAgg(agg){
+  return Object.keys(agg).map(function(id){
+    var g=ING[id],qty=agg[id],b=buyInfo(id,qty);
+    return{id:id,name:ingName(id),unit:g[1],cat:g[3],qty:qty,buy:b.buy,packs:b.packs,
+      packSize:b.packSize,price:buyPrice(id,qty,market().mult)};
+  });
+}
+/* totale alla cassa stimato: confezioni intere, non solo grammi usati */
+function weekTotal(mult){
+  return packTotal(weekAggregate(),mult===undefined?market().mult:mult);
 }
 
 /* ================= generazione ================= */
@@ -878,8 +971,13 @@ function courseFor(meal,dayIdx){
 function leftoverUnsuitable(r){
   return r.t==="pesce"||/Pizza|Piadine|Insalata|Caprese|Omelette|Frittata|grigliato|grigliate|Burger|Hamburger|Piatto freddo/.test(r.n);
 }
+var poolCache={},poolCacheKey="";
 function poolFor(meal,course){
   course=course||courseFor(meal);
+  var key=settingsKey();
+  if(poolCacheKey!==key){poolCache={};poolCacheKey=key}
+  var ck=meal+"|"+course;
+  if(poolCache[ck])return poolCache[ck];
   function collect(ignoreMeal,ignoreTempo){
     var out=[];
     RECIPES.forEach(function(r,i){
@@ -894,13 +992,16 @@ function poolFor(meal,course){
   /* ultima riserva: si allenta solo il tempo massimo, mai portata, dieta,
      esclusioni o scelta sulla frutta */
   if(!out.length)out=collect(true,true);
+  poolCache[ck]=out;
   return out;
 }
 function pickRecipe(meal,used,lastMain,mainCount,budgetMode,exclude,course){
   var pool=poolFor(meal,course).filter(function(i){return !exclude||exclude.indexOf(i)<0});
   if(!pool.length)pool=poolFor(meal,course);
   var mealsPerDay=(S.giorni+plannedLunches())/S.giorni+(S.colazione?0.35:0);
-  var target=S.budget/(S.giorni*mealsPerDay)/Math.max(equiv(),0.5)/market().mult;
+  /* il budget è il totale alla cassa (confezioni intere): per il singolo
+     piatto il tetto degli ingredienti usati è più basso, circa /1,22 */
+  var target=S.budget/(S.giorni*mealsPerDay)/Math.max(equiv(),0.5)/market().mult/1.22;
   var scored=pool.map(function(i){
     var r=RECIPES[i],score=rng()*1.6;
     if(used[i])score-=4.2*used[i];
@@ -908,8 +1009,10 @@ function pickRecipe(meal,used,lastMain,mainCount,budgetMode,exclude,course){
     if((mainCount[r.t]||0)>=3)score-=0.8;
     if(S.bambini>0&&r.k)score+=0.55;
     var c=itemCost(r);
-    score-=Math.abs(c-target)/Math.max(target,0.5)*(budgetMode?2.4:0.85);
-    if(c>target*1.7)score-=0.7;
+    /* budget = tetto, non cifra da raggiungere: sopra il tetto penalità
+       forte, sotto nessun premio a spendere di più */
+    if(c>target)score-=(c-target)/Math.max(target,0.5)*(budgetMode?3.4:1.1);
+    else if(budgetMode)score+=Math.min(0.5,(target-c)/Math.max(target,0.5)*0.4);
     return{i:i,score:score};
   }).sort(function(a,b){return b.score-a.score});
   var top=scored.slice(0,Math.min(5,scored.length));
@@ -917,6 +1020,26 @@ function pickRecipe(meal,used,lastMain,mainCount,budgetMode,exclude,course){
 }
 function generate(budgetMode){
   seed=(seed*9301+49297)%233280+Math.floor(Math.random()*100000);
+  if(budgetMode){
+    /* prova più menù economici e tiene il migliore: sotto il budget se
+       possibile (il più completo), altrimenti il più economico trovato */
+    var best=null,bestMenu=null;
+    for(var attempt=0;attempt<40;attempt++){
+      buildMenu(true);
+      var tot=weekTotal();
+      var better=best===null||
+        (tot<=S.budget&&(best>S.budget||tot>best))||
+        (tot>S.budget&&best>S.budget&&tot<best);
+      if(better){best=tot;bestMenu=menu.map(function(d){return{colazione:d.colazione,pranzo:d.pranzo,cena:d.cena}});}
+      if(best!==null&&best<=S.budget&&best>=S.budget*0.94&&attempt>=14)break;
+    }
+    menu=bestMenu;
+  }else buildMenu(false);
+  checked={};
+  specials=specials.filter(function(i){return allowed(SPECIALS[i],true,"speciale")});
+  renderAll();
+}
+function buildMenu(budgetMode){
   var used={},mainCount={},lastMain=null;
   var bfPool=[];BREAKFASTS.forEach(function(b,i){if(allowed(b,false,"colazione"))bfPool.push(i)});
   if(!bfPool.length)BREAKFASTS.forEach(function(b,i){if(S.fruttaColazione||!hasFruit(b))bfPool.push(i)});
@@ -939,9 +1062,6 @@ function generate(budgetMode){
     used[day.cena]=(used[day.cena]||0)+1;mainCount[RECIPES[day.cena].t]=(mainCount[RECIPES[day.cena].t]||0)+1;lastMain=RECIPES[day.cena].t;
     menu.push(day);
   }
-  checked={};
-  specials=specials.filter(function(i){return allowed(SPECIALS[i],true,"speciale")});
-  renderAll();
 }
 function swapMeal(dayIdx,meal){
   if(meal==="colazione"){
@@ -961,29 +1081,10 @@ function swapMeal(dayIdx,meal){
 }
 
 /* ================= lista della spesa ================= */
-function shoppingItems(){
-  var agg={};
-  menu.forEach(function(d,i){
-    ["colazione","pranzo","cena"].forEach(function(m){
-      var idx=d[m];if(idx===null||idx===undefined||idx==="avanzi")return;
-      var item=m==="colazione"?BREAKFASTS[idx]:RECIPES[idx],e=mealEquiv(i,m);
-      item.ing.forEach(function(pair){
-        var id=resolveId(pair[0]);
-        if(S.pantry&&ING[id][4].indexOf("p")>=0)return;
-        agg[id]=(agg[id]||0)+pair[1]*e;
-      });
-    });
-  });
-  return Object.keys(agg).map(function(id){
-    var g=ING[id],qty=agg[id];
-    var price=(g[1]==="pz"?qty*g[2]:qty/1000*g[2])*1.18*market().mult;
-    return{id:id,name:g[0],unit:g[1],cat:g[3],qty:qty,price:price};
-  });
-}
+function shoppingItems(){return itemsFromAgg(weekAggregate())}
 /* ================= pasti speciali ================= */
 function specialCost(i,mult){return itemCost(SPECIALS[i])*equiv()*(mult===undefined?market().mult:mult)}
-function specialTotal(mult){return specials.reduce(function(s,i){return s+specialCost(i,mult)},0)}
-function specialItems(){
+function specialAggregate(){
   var agg={};
   specials.forEach(function(i){
     SPECIALS[i].ing.forEach(function(pair){
@@ -992,12 +1093,12 @@ function specialItems(){
       agg[id]=(agg[id]||0)+pair[1]*equiv();
     });
   });
-  return Object.keys(agg).map(function(id){
-    var g=ING[id],qty=agg[id];
-    var price=(g[1]==="pz"?qty*g[2]:qty/1000*g[2])*1.18*market().mult;
-    return{id:id,name:g[0],unit:g[1],cat:g[3],qty:qty,price:price};
-  });
+  return agg;
 }
+/* totale spesa speciale alla cassa: confezioni intere (le singole ricette
+   mostrano invece il costo degli ingredienti usati) */
+function specialTotal(mult){return packTotal(specialAggregate(),mult===undefined?market().mult:mult)}
+function specialItems(){return itemsFromAgg(specialAggregate())}
 function toggleSpecial(i){
   var pos=specials.indexOf(i);
   if(pos<0&&!allowed(SPECIALS[i],true,"speciale")){
@@ -1012,9 +1113,21 @@ function toggleSpecial(i){
 }
 function fmtQty(qty,unit){
   if(unit==="pz")return Math.max(1,Math.ceil(qty))+" pz";
-  if(unit==="ml"){return qty>=1000?(qty/1000).toLocaleString("it-IT",{maximumFractionDigits:2})+" L":Math.round(qty/10)*10+" ml"}
+  if(unit==="ml"){return qty>=1000?(qty/1000).toLocaleString("it-IT",{maximumFractionDigits:2})+" L":(qty<20?Math.round(qty):(qty<200?Math.round(qty/5)*5:Math.round(qty/10)*10))+" ml"}
   if(qty>=1000)return (qty/1000).toLocaleString("it-IT",{maximumFractionDigits:2})+" kg";
-  return (Math.round(qty/10)*10)+" g";
+  return (qty<20?Math.round(qty):(qty<200?Math.round(qty/5)*5:Math.round(qty/10)*10))+" g";
+}
+/* cosa comprare davvero: confezioni intere + quanto ne usi nelle ricette */
+function fmtUsed(x){
+  if(x.unit==="pz")return x.qty.toLocaleString("it-IT",{maximumFractionDigits:2})+" pz";
+  return fmtQty(x.qty,x.unit);
+}
+function fmtBuy(x){
+  if(x.packs){
+    if(x.id==="aglio")return x.packs+(x.packs===1?" testa":" teste")+" · ne usi ~"+fmtUsed(x);
+    return x.packs+" conf. da "+fmtQty(x.packSize,x.unit)+" · ne usi ~"+fmtUsed(x);
+  }
+  return "circa "+fmtQty(x.buy,x.unit)+(x.buy>x.qty*1.08?" · ne usi ~"+fmtUsed(x):"");
 }
 
 /* ================= rendering ================= */
@@ -1038,9 +1151,14 @@ function renderSummary(){
   fill.style.width=pct+"%";
   fill.className="fill"+(tot>S.budget?" over":(tot>S.budget*0.9?" warn":""));
   $("budget-lbl-left").innerHTML="Spesa stimata <b>"+eur(tot)+"</b> su budget <b>"+eur0(S.budget)+"</b>";
-  $("budget-lbl-right").innerHTML=diff>=0?"<b>"+eur(diff)+"</b> di margine":"<b>"+eur(-diff)+"</b> sopra il budget — prova “Rigenera puntando al budget”";
-  var lo=Math.round(equiv()*48/5)*5,hi=Math.round(equiv()*78/5)*5;
+  $("budget-lbl-right").innerHTML=diff>=0?"<b>"+eur(diff)+"</b> di margine":"<b>"+eur(-diff)+"</b> sopra il budget — prova “Rigenera puntando al budget”: cerca il menù più economico, ma se il budget è troppo basso te lo dice";
+  var lo=Math.round(equiv()*38/5)*5,hi=Math.round(equiv()*60/5)*5;
   $("budget-hint").textContent="Per "+familyLabel().toLowerCase()+", una spesa settimanale tipica sta tra "+eur0(lo)+" e "+eur0(hi)+".";
+}
+function pctBand(pct){
+  if(pct<2.5)return "poco";
+  var lo=Math.floor(pct/5)*5;
+  return lo===0?"meno del 5%":"il "+lo+"–"+(lo+5)+"%";
 }
 function marketControlsHtml(base,label){
   /* tendina raggruppata (Gruppo GROS / altre catene) + confronto compatto
@@ -1053,29 +1171,29 @@ function marketControlsHtml(base,label){
       .sort(function(a,b){return a.name.localeCompare(b.name,"it")})
       .map(function(m){
         return '<option value="'+m.id+'"'+(m.id===S.market?" selected":"")+'>'+
-          esc(m.name)+' — '+eur(base*m.mult)+' stimati</option>';
+          esc(m.name)+' — circa '+eur0(base*m.mult)+' stimati</option>';
       }).join("");
     return '<optgroup label="'+esc(g.title)+'">'+opts+'</optgroup>';
   }).join("");
   function compareRow(m,tag,cls){
     var tot=base*m.mult,delta;
     if(m.id===S.market)delta="è quello che hai scelto";
-    else if(tot<selTot-0.005)delta="risparmi "+eur(selTot-tot)+" rispetto a "+sel.name;
-    else if(tot>selTot+0.005)delta="+"+eur(tot-selTot)+" rispetto a "+sel.name;
+    else if(tot<selTot-0.005)delta="circa "+pctBand((selTot-tot)/selTot*100)+" in meno rispetto a "+sel.name;
+    else if(tot>selTot+0.005)delta="circa "+pctBand((tot-selTot)/selTot*100)+" in più rispetto a "+sel.name;
     else delta="come "+sel.name;
     return '<button class="market-row" data-market-pick="'+m.id+'" aria-pressed="'+(m.id===S.market)+'"'+
-      ' aria-label="'+tag+': '+esc(m.name)+', '+eur(tot)+' stimati. Tocca per scegliere questo supermercato">'+
+      ' aria-label="'+tag+': '+esc(m.name)+', circa '+eur0(tot)+' stimati. Tocca per scegliere questo supermercato">'+
       '<span class="tag '+cls+'">'+tag+'</span><span class="name">'+esc(m.name)+
       (m.group==="gros"?'<small style="display:block;font-weight:400;color:var(--muted);font-size:12.5px">Gruppo GROS</small>':"")+'</span>'+
-      '<span class="delta">'+esc(delta)+'</span><span class="price">'+eur(tot)+'</span></button>';
+      '<span class="delta">'+esc(delta)+'</span><span class="price">circa '+eur0(tot)+'</span></button>';
   }
   return '<label class="market-select-label">'+esc(label)+
     '<select class="market-select" data-market-select aria-label="'+esc(label)+'">'+options+'</select></label>'+
     '<div class="market-compare">'+
       compareRow(cheapest,"Più economico","cheap")+
       compareRow(priciest,"Meno economico","pricey")+
-      '<p class="market-range">Tra il più economico e il meno economico ballano <b>'+
-        eur(base*(priciest.mult-cheapest.mult))+'</b> stimati sulla stessa spesa. Tocca una riga per passare a quel supermercato.</p>'+
+      '<p class="market-range">A parità di spesa, dal meno economico al più economico si risparmia circa <b>'+
+        pctBand((priciest.mult-cheapest.mult)/priciest.mult*100)+'</b>: è una stima dal posizionamento delle catene, non un prezzo rilevato in negozio. Tocca una riga per passare a quel supermercato.</p>'+
     '</div>';
 }
 function wireMarketControls(root,msgFn){
@@ -1145,8 +1263,8 @@ function renderShopping(){
     html+='<div class="cat"><div class="cat-head"><h3>'+CATS[cat]+'</h3><span class="sub-tot">'+eur(sub)+'</span></div><div class="items">';
     list.forEach(function(x){
       var done=!!checked[x.id];
-      html+='<label class="item'+(done?" done":"")+'"><input type="checkbox" data-check="'+x.id+'" aria-label="Nel carrello: '+esc(x.name)+'"'+(done?" checked":"")+'>'+
-        '<span class="nm">'+esc(x.name)+'<small>'+fmtQty(x.qty,x.unit)+'</small></span><span class="pr">'+eur(x.price)+'</span></label>';
+      html+='<label class="item'+(done?" done":"")+'"><input type="checkbox" data-check="'+esc(x.id)+'" aria-label="Nel carrello: '+esc(x.name)+'"'+(done?" checked":"")+'>'+
+        '<span class="nm">'+esc(x.name)+'<small>'+fmtBuy(x)+'</small></span><span class="pr">'+eur(x.price)+'</span></label>';
     });
     html+='</div></div>';
   });
@@ -1154,14 +1272,22 @@ function renderShopping(){
     html+='<div class="cat"><div class="cat-head"><h3>Altro (aggiunto da te)</h3><span class="sub-tot">prezzo non stimato</span></div><div class="items">';
     extras.forEach(function(x){
       var done=!!checked[x.id];
-      html+='<label class="item'+(done?" done":"")+'"><input type="checkbox" data-check="'+x.id+'" aria-label="Nel carrello: '+esc(x.name)+'"'+(done?" checked":"")+'>'+
-        '<span class="nm">'+esc(x.name)+'</span><span class="pr">—</span></label>';
+      html+='<div class="item'+(done?" done":"")+'"><input type="checkbox" data-check="'+esc(x.id)+'" aria-label="Nel carrello: '+esc(x.name)+'"'+(done?" checked":"")+'>'+
+        '<span class="nm">'+esc(x.name)+'</span><button type="button" class="remove-extra" data-remove-extra="'+esc(x.id)+'" aria-label="Elimina '+esc(x.name)+' dalla lista">Elimina</button></div>';
     });
     html+='</div></div>';
   }
   $("shopping").innerHTML=html;
   Array.prototype.forEach.call($("shopping").querySelectorAll("[data-check]"),function(cb){
     cb.addEventListener("change",function(){checked[cb.getAttribute("data-check")]=cb.checked;renderShoppingProgress();cb.closest(".item").classList.toggle("done",cb.checked);saveLocal();});
+  });
+  Array.prototype.forEach.call($("shopping").querySelectorAll("[data-remove-extra]"),function(b){
+    b.addEventListener("click",function(){
+      var id=b.getAttribute("data-remove-extra"),x=null;
+      extras=extras.filter(function(e){if(e.id===id)x=e;return e.id!==id});
+      delete checked[id];renderShopping();
+      toast(x?"Eliminato dalla lista: "+x.name:"Articolo eliminato");
+    });
   });
   renderShoppingProgress();
   saveLocal();
@@ -1181,7 +1307,7 @@ function renderSpecials(){
   $("speciali-badge").textContent=specials.length?specials.length:"";
   $("special-fruit-note").innerHTML=S.fruttaPasti
     ?"Hai impostato <b>“Frutta nelle ricette dei pasti: Sì”</b>: anche gli Speciali salati possono contenere frutta (sono segnalati con “contiene frutta”)."
-    :"Hai impostato <b>“Frutta nelle ricette dei pasti: No”</b>: gli Speciali salati con frutta sono esclusi e non finiscono nella spesa speciale; quelli col solo limone restano disponibili. I dolci restano scegliibili uno a uno.";
+    :"Hai impostato <b>“Frutta nelle ricette dei pasti: No”</b>: gli Speciali salati con frutta sono esclusi e non finiscono nella spesa speciale; quelli col solo limone restano disponibili. I dolci restano sceglibili uno a uno.";
   var people=Math.max(S.adulti+S.bambini,1);
   var list=SPECIALS.map(function(r,i){return{r:r,i:i}}).filter(function(x){
     if(specialFilter==="feste")return x.r.o==="Feste";
@@ -1195,7 +1321,7 @@ function renderSpecials(){
     return '<article class="day special-card'+(ok?"":" dim")+'">'+
       '<button class="dish" data-special-open="'+x.i+'">'+esc(r.n)+'<span class="hint">Ricetta completa e ingredienti</span></button>'+
       '<div class="meta" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"><span class="chip colazione">'+r.o+'</span><span class="chip '+r.t+'">'+TYPELABEL[r.t]+'</span>'+
-      '<span class="chip">'+r.min+' min</span><span class="chip">~'+r.kcal+' kcal</span>'+(hasFruit(r)?'<span class="chip">contiene frutta</span>':"")+(r.k&&S.bambini>0?'<span class="chip">ok bambini</span>':"")+'</div>'+
+      '<span class="chip">'+r.min+' min'+(r.riposo?' + '+r.riposo:'')+'</span><span class="chip">~'+r.kcal+' kcal</span>'+(hasFruit(r)?'<span class="chip">contiene frutta</span>':"")+(r.k&&S.bambini>0?'<span class="chip">ok bambini</span>':"")+'</div>'+
       '<div class="costline2">'+eur(cost)+' <small>stimati da '+market().name+' per '+familyLabel().toLowerCase()+' · '+eur(cost/people)+' a persona</small></div>'+
       (ok?'<button class="btn pick'+(sel?"":" secondary")+'" data-special-toggle="'+x.i+'" aria-pressed="'+sel+'">'+(sel?"✓ Scelta — togli dalla spesa speciale":"Aggiungi alla spesa speciale")+'</button>'
          :'<button class="btn pick secondary" disabled>'+(fruitBlocked?"Contiene frutta: esclusa dalle tue impostazioni":"Non adatto a dieta/esclusioni scelte")+'</button>')+
@@ -1213,7 +1339,7 @@ function renderSpecials(){
         return '<div class="sel-row"><span class="nm">'+esc(SPECIALS[i].n)+'<small style="display:block;font-weight:400;color:var(--muted)">'+SPECIALS[i].o+' · '+TYPELABEL[SPECIALS[i].t]+'</small></span>'+
           '<span class="pr">'+eur(specialCost(i))+'</span><button class="swap" data-special-toggle="'+i+'" aria-label="Togli '+esc(SPECIALS[i].n)+'">Togli</button></div>';
       }).join("")+
-      '<div class="big-total">'+eur(tot)+'</div><p class="note" style="margin-top:0">Totale stimato da <b>'+market().name+'</b> per '+familyLabel().toLowerCase()+' ('+eur(tot/people)+' a persona). Per confrontare la stessa spesa speciale nelle altre catene cambia supermercato dalla tendina qui sotto.</p>';
+      '<div class="big-total">'+eur(tot)+'</div><p class="note" style="margin-top:0">Totale alla cassa stimato da <b>'+market().name+'</b> per '+familyLabel().toLowerCase()+' ('+eur(tot/people)+' a persona), con le confezioni intere da comprare: le singole ricette qui sopra mostrano invece il costo degli ingredienti usati. Per confrontare la stessa spesa speciale nelle altre catene cambia supermercato dalla tendina qui sotto.</p>';
     $("special-markets").innerHTML=marketControlsHtml(specialTotal(1),"Supermercato per la spesa speciale")+
       '<p class="note">Prezzi <b>stimati e indicativi</b> per la spesa speciale, insegne del Gruppo GROS comprese: i prezzi reali variano da negozio a negozio e con le offerte del momento, quindi alla cassa il totale può cambiare.</p>';
     wireMarketControls($("special-markets"),function(){
@@ -1228,7 +1354,7 @@ function renderSpecials(){
       cl.forEach(function(x){
         var done=!!specialChecked[x.id];
         html+='<label class="item'+(done?" done":"")+'"><input type="checkbox" data-scheck="'+x.id+'" aria-label="Nel carrello: '+esc(x.name)+'"'+(done?" checked":"")+'>'+
-          '<span class="nm">'+esc(x.name)+'<small>'+fmtQty(x.qty,x.unit)+'</small></span><span class="pr">'+eur(x.price)+'</span></label>';
+          '<span class="nm">'+esc(x.name)+'<small>'+fmtBuy(x)+'</small></span><span class="pr">'+eur(x.price)+'</span></label>';
       });
       html+='</div></div>';
     });
@@ -1265,12 +1391,12 @@ function specialListText(){
     var cl=items.filter(function(x){return x.cat===cat}).sort(function(a,b){return a.name.localeCompare(b.name,"it")});
     if(!cl.length)return;
     lines.push("");lines.push(CATS[cat].toUpperCase());
-    cl.forEach(function(x){lines.push((specialChecked[x.id]?"[x] ":"[ ] ")+x.name+" — "+fmtQty(x.qty,x.unit)+" — "+eur(x.price))});
+    cl.forEach(function(x){lines.push((specialChecked[x.id]?"[x] ":"[ ] ")+x.name+" — "+fmtBuy(x)+" — "+eur(x.price))});
   });
   lines.push("");lines.push("STIMA PER SUPERMERCATO (stessa spesa)");
   var base=specialTotal(1);
   MARKETS.map(function(m){return{m:m,tot:base*m.mult}}).sort(function(a,b){return a.tot-b.tot})
-    .forEach(function(rw){lines.push("- "+rw.m.name+(rw.m.group==="gros"?" (Gruppo GROS)":"")+": "+eur(rw.tot)+(rw.m.id===S.market?" (scelto)":""))});
+    .forEach(function(rw){lines.push("- "+rw.m.name+(rw.m.group==="gros"?" (Gruppo GROS)":"")+": circa "+eur0(rw.tot)+(rw.m.id===S.market?" (scelto)":""))});
   lines.push("");lines.push("Prezzi stimati e indicativi: in negozio possono variare.");
   return lines.join("\n");
 }
@@ -1295,13 +1421,14 @@ function showRecipe(item,kind,e,costText,extraChips,actionLabel){
     '<span class="chip">Preparazione ~'+ts.prep+' min</span>'+
     (ts.cook>0?'<span class="chip">Cottura ~'+ts.cook+' min</span>':'<span class="chip">Senza cottura</span>')+
     '<span class="chip">Totale ~'+ts.total+' min</span>'+
+    (item.riposo?'<span class="chip">Riposo: '+item.riposo+'</span>':"")+
     '<span class="chip">'+portionsLabel()+'</span>'+
     '<span class="chip">~'+item.kcal+' kcal a porzione adulta</span>';
   $("sheet-ing-title").textContent="Ingredienti per "+portionsLabel();
   $("sheet-note").textContent=S.bambini>0?"Quantità già scalate per la tua famiglia: le porzioni dei bambini sono ridotte in base all'età impostata.":"Quantità già scalate per la tua famiglia.";
   $("sheet-ing").innerHTML=item.ing.map(function(pair){
     var id=resolveId(pair[0]),g=ING[id];
-    return "<li><span>"+esc(g[0])+"</span><b>"+fmtQty(pair[1]*e,g[1])+"</b></li>";
+    return "<li><span>"+esc(ingName(id))+"</span><b>"+fmtQty(pair[1]*e,g[1])+"</b></li>";
   }).join("");
   $("sheet-steps").innerHTML=item.s.split("|").map(function(s){return "<li>"+esc(s)+"</li>"}).join("");
   $("sheet-cost-lab").textContent="Costo stimato da "+market().name;
@@ -1364,7 +1491,7 @@ function listText(){
     var list=items.filter(function(x){return x.cat===cat}).sort(function(a,b){return a.name.localeCompare(b.name,"it")});
     if(!list.length)return;
     lines.push("");lines.push(CATS[cat].toUpperCase());
-    list.forEach(function(x){lines.push((checked[x.id]?"[x] ":"[ ] ")+x.name+" — "+fmtQty(x.qty,x.unit)+" — "+eur(x.price))});
+    list.forEach(function(x){lines.push((checked[x.id]?"[x] ":"[ ] ")+x.name+" — "+fmtBuy(x)+" — "+eur(x.price))});
   });
   if(extras.length){lines.push("");lines.push("ALTRO");extras.forEach(function(x){lines.push((checked[x.id]?"[x] ":"[ ] ")+x.name)})}
   lines.push("");
@@ -1378,12 +1505,38 @@ function toast(msg){
 }
 
 /* ================= controlli ================= */
-function segWire(id,attr,fn){
+var confirmCallback=null;
+function hasProgress(){
+  return extras.length>0||
+    Object.keys(checked).some(function(k){return checked[k]})||
+    Object.keys(specialChecked).some(function(k){return specialChecked[k]});
+}
+function askConfirm(title,msg,okLabel,onOk,danger){
+  $("confirm-title").textContent=title;
+  $("confirm-msg").textContent=msg;
+  var ok=$("confirm-ok");ok.textContent=okLabel;ok.className="btn"+(danger?" danger":"");
+  confirmCallback=onOk;
+  $("confirm-overlay").classList.add("open");
+  $("confirm-cancel").focus();
+}
+function closeConfirm(){$("confirm-overlay").classList.remove("open");confirmCallback=null}
+/* rigenerare azzera le spunte: se hai già iniziato la spesa, prima avviso */
+function confirmRegen(action){
+  if(!hasProgress()){action();return}
+  askConfirm("Rigenerare il menù?",
+    "Hai già spunte nella lista della spesa (o articoli aggiunti a mano). Con un nuovo menù le spunte si azzerano e le ricette speciali non più adatte alle impostazioni vengono tolte; gli articoli aggiunti a mano restano, ma da rispuntare. Vuoi continuare?",
+    "Sì, rigenera",action);
+}
+function segWire(id,attr,fn,destructive){
   var box=$(id);
   Array.prototype.forEach.call(box.querySelectorAll("button"),function(b){
     b.addEventListener("click",function(){
-      Array.prototype.forEach.call(box.querySelectorAll("button"),function(x){x.setAttribute("aria-pressed","false")});
-      b.setAttribute("aria-pressed","true");fn(b.getAttribute(attr));
+      if(destructive&&b.getAttribute("aria-pressed")==="true")return;
+      function apply(){
+        Array.prototype.forEach.call(box.querySelectorAll("button"),function(x){x.setAttribute("aria-pressed","false")});
+        b.setAttribute("aria-pressed","true");fn(b.getAttribute(attr));
+      }
+      if(destructive)confirmRegen(apply);else apply();
     });
   });
 }
@@ -1396,29 +1549,33 @@ function stepperWire(minusId,plusId,numId,key,min,max){
 }
 function switchWire(id,key,regen){
   $(id).addEventListener("click",function(){
-    S[key]=!S[key];$(id).setAttribute("aria-checked",String(S[key]));
-    if(regen)generate(false);else renderAll();
+    function apply(){
+      S[key]=!S[key];$(id).setAttribute("aria-checked",String(S[key]));
+      if(regen)generate(false);else renderAll();
+    }
+    if(regen)confirmRegen(apply);else apply();
   });
 }
 function showView(name){
+  document.body.dataset.view=name;
   Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(t){t.setAttribute("aria-selected",String(t.getAttribute("data-view")===name))});
   Array.prototype.forEach.call(document.querySelectorAll("section.view"),function(s){s.classList.toggle("active",s.id==="view-"+name)});
-  window.scrollTo({top:0,behavior:"smooth"});
+  window.scrollTo(0,0);
 }
 
 stepperWire("adulti-minus","adulti-plus","adulti-num","adulti",1,8);
 stepperWire("bambini-minus","bambini-plus","bambini-num","bambini",0,8);
 segWire("eta-seg","data-eta",function(v){S.eta=v;renderAll()});
-segWire("dieta-seg","data-dieta",function(v){S.dieta=v;generate(false);toast("Menù rigenerato: "+v)});
+segWire("dieta-seg","data-dieta",function(v){S.dieta=v;generate(false);toast("Menù rigenerato: "+v)},true);
 segWire("frutta-colazione-seg","data-frutta-colazione",function(v){
   S.fruttaColazione=v==="si";generate(false);
   toast(S.fruttaColazione?"Frutta a colazione: sì":"Frutta a colazione: no, colazioni senza frutta");
-});
+},true);
 segWire("frutta-pasti-seg","data-frutta-pasti",function(v){
   S.fruttaPasti=v==="si";generate(false);
   toast(S.fruttaPasti?"Frutta nelle ricette dei pasti: sì":"Frutta nelle ricette dei pasti: no, pranzi e cene senza frutta (il limone resta)");
-});
-segWire("giorni-seg","data-giorni",function(v){S.giorni=+v;syncPortataAvailability();syncWeekendNote();generate(false)});
+},true);
+segWire("giorni-seg","data-giorni",function(v){S.giorni=+v;syncPortataAvailability();syncWeekendNote();generate(false)},true);
 function syncPortataAvailability(){
   /* la portata del pranzo serve se c'è almeno un pranzo pianificato:
      tutti i giorni, oppure solo sabato/domenica col pranzo weekend */
@@ -1438,26 +1595,28 @@ function syncWeekendNote(){
   else
     el.textContent="Con “Solo cena” e questa scelta su “No”, anche "+weekend+" restano solo cena. Metti “Sì” per aggiungere i pranzi del weekend.";
 }
-segWire("pasti-seg","data-pasti",function(v){S.pasti=v;syncPortataAvailability();syncWeekendNote();generate(false)});
+segWire("pasti-seg","data-pasti",function(v){S.pasti=v;syncPortataAvailability();syncWeekendNote();generate(false)},true);
 segWire("pranzo-weekend-seg","data-pranzo-weekend",function(v){
   S.pranzoWeekend=v==="si";syncPortataAvailability();syncWeekendNote();generate(false);
   if(S.giorni<6)toast("Pranzo sabato e domenica: "+(S.pranzoWeekend?"sì":"no")+" — scegli 6 o 7 giorni per vederlo nel menù");
   else if(S.pasti==="entrambi")toast("Pranzo sabato e domenica: "+(S.pranzoWeekend?"sì":"no")+" — con “Pranzo e cena” è già incluso");
   else toast(S.pranzoWeekend?"Weekend con anche il pranzo: menù rigenerato":"Weekend solo cena: menù rigenerato");
-});
+},true);
 segWire("pranzo-portata-seg","data-portata-pranzo",function(v){
   S.pranzoPortata=v;generate(false);
   toast(v==="auto"?"A pranzo decide l'app: menù rigenerato":"A pranzo: "+v+", menù rigenerato");
-});
+},true);
 segWire("cena-portata-seg","data-portata-cena",function(v){
   S.cenaPortata=v;generate(false);
   toast(v==="auto"?"A cena decide l'app: menù rigenerato":"A cena: "+v+", menù rigenerato");
-});
-segWire("tempo-seg","data-tempo",function(v){S.tempo=+v;generate(false)});
+},true);
+segWire("tempo-seg","data-tempo",function(v){S.tempo=+v;generate(false)},true);
 Array.prototype.forEach.call($("esclusioni-seg").querySelectorAll("button"),function(b){
   b.addEventListener("click",function(){
-    var k=b.getAttribute("data-ex");S.esclusioni[k]=!S.esclusioni[k];
-    b.setAttribute("aria-pressed",String(!!S.esclusioni[k]));generate(false);
+    confirmRegen(function(){
+      var k=b.getAttribute("data-ex");S.esclusioni[k]=!S.esclusioni[k];
+      b.setAttribute("aria-pressed",String(!!S.esclusioni[k]));generate(false);
+    });
   });
 });
 switchWire("sw-colazione","colazione",true);
@@ -1472,17 +1631,40 @@ function setBudget(v,from){
 }
 $("budget-range").addEventListener("input",function(){setBudget(+this.value,"range")});
 $("budget-number").addEventListener("change",function(){setBudget(+this.value,"number")});
-$("btn-genera").addEventListener("click",function(){generate(false);showView("menu");toast("Menù pronto: "+eur(weekTotal())+" stimati da "+market().name)});
-$("btn-genera-budget").addEventListener("click",function(){generate(true);showView("menu");
-  toast(weekTotal()<=S.budget?"Dentro il budget: "+eur(weekTotal())+" su "+eur0(S.budget):"Vicino al budget: "+eur(weekTotal())+" su "+eur0(S.budget))});
-$("btn-rigenera").addEventListener("click",function(){generate(false);toast("Nuovo menù generato")});
+function budgetResultToast(){
+  var tot=weekTotal();
+  if(tot<=S.budget)return "Dentro il budget: "+eur(tot)+" su "+eur0(S.budget);
+  if(tot<=S.budget*1.05)return "Appena sopra il budget: "+eur(tot)+" su "+eur0(S.budget)+". È il menù più economico trovato con queste impostazioni: prova un discount, meno giorni o un budget un po' più alto.";
+  return "Budget difficile da raggiungere con queste impostazioni: il menù più economico trovato è "+eur(tot)+" su "+eur0(S.budget)+". Prova un discount, meno giorni, solo cena o un budget più alto.";
+}
+function doGenerate(budgetMode){
+  confirmRegen(function(){
+    generate(budgetMode);showView("menu");
+    toast(budgetMode?budgetResultToast():"Menù pronto: "+eur(weekTotal())+" stimati da "+market().name);
+  });
+}
+$("btn-genera").addEventListener("click",function(){doGenerate(false)});
+$("btn-genera-top").addEventListener("click",function(){doGenerate(false)});
+$("btn-genera-budget").addEventListener("click",function(){doGenerate(true)});
+$("btn-genera-budget-top").addEventListener("click",function(){doGenerate(true)});
+$("btn-rigenera").addEventListener("click",function(){
+  confirmRegen(function(){generate(false);toast("Nuovo menù generato")});
+});
 $("btn-vai-spesa").addEventListener("click",function(){showView("spesa")});
 Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(t){
   t.addEventListener("click",function(){showView(t.getAttribute("data-view"))});
 });
 $("sheet-close").addEventListener("click",closeSheet);
 $("overlay").addEventListener("click",function(e){if(e.target===this)closeSheet()});
-document.addEventListener("keydown",function(e){if(e.key==="Escape")closeSheet()});
+document.addEventListener("keydown",function(e){
+  if(e.key!=="Escape")return;
+  if($("confirm-overlay").classList.contains("open"))closeConfirm();else closeSheet();
+});
+$("confirm-cancel").addEventListener("click",closeConfirm);
+$("confirm-ok").addEventListener("click",function(){
+  var cb=confirmCallback;closeConfirm();if(cb)cb();
+});
+$("confirm-overlay").addEventListener("click",function(e){if(e.target===this)closeConfirm()});
 $("sheet-swap").addEventListener("click",function(){
   if(!sheetCtx)return;
   if(sheetCtx.special!==undefined){toggleSpecial(sheetCtx.special);openSpecialSheet(sheetCtx.special);return;}
@@ -1552,7 +1734,18 @@ function applySettings(s){
 function applySavedData(d){
   /* ritorna true se anche il menù salvato è valido e riutilizzabile */
   applySettings(d.impostazioni);
-  specials=Array.isArray(d.speciali)?d.speciali.filter(function(i,idx){return validIndex(i,SPECIALS.length)&&d.speciali.indexOf(i)===idx}):[];
+  specials=Array.isArray(d.speciali)?d.speciali.filter(function(i,idx){return validIndex(i,SPECIALS.length)&&d.speciali.indexOf(i)===idx&&allowed(SPECIALS[i],true,"speciale")}):[];
+  /* gli id degli articoli aggiunti a mano finiscono in attributi HTML:
+     accetta solo il formato generato dall'app, gli altri li rigenera */
+  var extraIdMap={},usedExtraIds={};
+  extras=(Array.isArray(d.extra)?d.extra:[]).filter(function(x){return x&&typeof x.name==="string"}).map(function(x,i){
+    var id=(typeof x.id==="string"&&/^extra[0-9]+$/.test(x.id)&&!usedExtraIds[x.id])?x.id:"extra"+(100000+i);
+    usedExtraIds[id]=1;
+    if(typeof x.id==="string")extraIdMap[x.id]=id;
+    return{id:id,name:x.name};
+  });
+  extraSeq=clampInt(d.extraSeq,extras.length,100000,extras.length);
+  if(extraSeq<100000&&extras.some(function(x){return +x.id.slice(5)>=100000}))extraSeq=100000+extras.length;
   specialChecked=(d.spunteSpeciali&&typeof d.spunteSpeciali==="object")?d.spunteSpeciali:{};
   if(!Array.isArray(d.menu)||d.menu.length!==S.giorni)return false;
   for(var i=0;i<d.menu.length;i++){
@@ -1563,6 +1756,10 @@ function applySavedData(d){
     /* i pranzi salvati devono corrispondere alle scelte: tutti i giorni,
        nessuno, oppure solo sabato/domenica col pranzo weekend attivo */
     if(hasLunch(i)===(day.pranzo===null))return false;
+    if(!allowed(RECIPES[day.cena],true,"pasti"))return false;
+    if(validIndex(day.pranzo,RECIPES.length)&&!allowed(RECIPES[day.pranzo],true,"pasti"))return false;
+    if(S.colazione!==validIndex(day.colazione,BREAKFASTS.length))return false;
+    if(validIndex(day.colazione,BREAKFASTS.length)&&!allowed(BREAKFASTS[day.colazione],true,"colazione"))return false;
     if(day.pranzo==="avanzi"&&!(S.avanzi&&S.pasti==="entrambi"))return false;
     /* il menù salvato deve rispettare le portate scelte, altrimenti va rigenerato */
     if(S.cenaPortata!=="auto"&&RECIPES[day.cena].c!==S.cenaPortata)return false;
@@ -1573,9 +1770,10 @@ function applySavedData(d){
              S.pranzoPortata!=="auto"&&RECIPES[day.pranzo].c!==S.pranzoPortata)return false;
   }
   menu=d.menu.map(function(day){return{colazione:day.colazione===undefined?null:day.colazione,pranzo:day.pranzo,cena:day.cena}});
-  checked=(d.spunte&&typeof d.spunte==="object")?d.spunte:{};
-  extras=Array.isArray(d.extra)?d.extra.filter(function(x){return x&&typeof x.id==="string"&&typeof x.name==="string"}):[];
-  extraSeq=clampInt(d.extraSeq,extras.length,100000,extras.length);
+  checked={};
+  if(d.spunte&&typeof d.spunte==="object")Object.keys(d.spunte).forEach(function(k){
+    checked[extraIdMap[k]||k]=d.spunte[k];
+  });
   return true;
 }
 function loadLocal(){
@@ -1613,7 +1811,13 @@ $("btn-salva-file").addEventListener("click",function(){
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
   toast("Copia di sicurezza salvata: contiene impostazioni, menù e spunte");
 });
-$("btn-ripristina-file").addEventListener("click",function(){$("file-ripristina").click()});
+$("btn-ripristina-file").addEventListener("click",function(){
+  function openPicker(){$("file-ripristina").click()}
+  if(hasProgress())askConfirm("Ripristinare da file?",
+    "Il ripristino sostituisce impostazioni, menù e spunte attuali con quelli del file. Vuoi continuare?",
+    "Sì, scegli il file",openPicker);
+  else openPicker();
+});
 $("file-ripristina").addEventListener("change",function(){
   var f=this.files&&this.files[0];if(!f)return;
   var reader=new FileReader();
@@ -1629,6 +1833,9 @@ $("file-ripristina").addEventListener("change",function(){
   reader.readAsText(f);this.value="";
 });
 $("btn-cancella-dati").addEventListener("click",function(){
+  askConfirm("Cancellare i dati salvati?",
+    "Famiglia, budget, supermercato, menù, ricette speciali e spunte salvati su questo telefono verranno cancellati e si riparte da zero. L'operazione non si può annullare (se vuoi, prima scarica la copia di sicurezza).",
+    "Sì, cancella tutto",function(){
   try{localStorage.removeItem(LS_KEY)}catch(e){}
   S={adulti:2,bambini:0,eta:"medi",budget:120,market:"conad",giorni:7,pasti:"entrambi",
      colazione:true,avanzi:false,pantry:true,tempo:0,dieta:"onnivoro",esclusioni:{},
@@ -1636,6 +1843,7 @@ $("btn-cancella-dati").addEventListener("click",function(){
   checked={};extras=[];extraSeq=0;specials=[];specialChecked={};
   syncControls();generate(false);
   toast("Dati cancellati da questo telefono: si riparte da zero");
+  },true);
 });
 segWire("special-filter","data-filter",function(v){specialFilter=v;renderSpecials()});
 $("btn-reset-spunte-speciali").addEventListener("click",function(){specialChecked={};renderSpecials();saveLocal();toast("Spunte della spesa speciale azzerate")});
