@@ -103,6 +103,10 @@ section.view.active{display:block}
 .seg button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
 @media(prefers-color-scheme:dark){.seg button[aria-pressed="true"]{color:#0e1a10}}
 .seg button .mult{font-weight:400;font-size:12.5px;opacity:.75;margin-left:4px}
+.child-age-list{display:grid;gap:8px;margin-top:10px}
+.child-age-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.child-age-row label{font-weight:600}
+.child-age-row select{width:150px;flex:none}
 input[type=range]{width:100%;accent-color:var(--green);height:40px}
 .budget-line{display:flex;align-items:center;gap:12px}
 .budget-line .amount{font-family:"Bricolage Grotesque",sans-serif;font-size:30px;font-weight:800;white-space:nowrap}
@@ -366,13 +370,18 @@ footer{color:var(--muted);font-size:13.5px;padding:26px 0 10px;max-width:75ch}
         <div class="stepper"><button id="bambini-minus" aria-label="Un bambino in meno">−</button><span class="num" id="bambini-num">0</span><button id="bambini-plus" aria-label="Un bambino in più">+</button></div>
       </div>
       <div class="stepper-row" id="eta-row" style="display:none">
-        <div class="lab">Età dei bambini<small>Per stimare le porzioni</small></div>
+        <div class="lab">Età dei bambini<small>Per stimare le porzioni: scegli una fascia unica oppure l'età di ogni bambino</small></div>
       </div>
-      <div class="seg" id="eta-seg" style="display:none;margin-top:4px">
+      <div class="seg" id="eta-modo-seg" style="display:none;margin-top:4px" aria-label="Come indicare l'età dei bambini">
+        <button data-eta-modo="fascia" aria-pressed="true">Fascia d'età</button>
+        <button data-eta-modo="singola" aria-pressed="false">Età di ogni bambino</button>
+      </div>
+      <div class="seg" id="eta-seg" style="display:none;margin-top:8px" aria-label="Fascia d'età dei bambini">
         <button data-eta="piccoli" aria-pressed="false">1–5 anni</button>
         <button data-eta="medi" aria-pressed="true">6–12 anni</button>
         <button data-eta="grandi" aria-pressed="false">13+ anni</button>
       </div>
+      <div class="child-age-list" id="eta-singola-list" style="display:none"></div>
     </div>
 
     <div class="card">
@@ -926,7 +935,7 @@ var SPECIALS=[
 {n:"Torta di mele e cannella",o:"Weekend",t:"dolce",min:55,prep:20,cook:35,kcal:430,k:1,ing:[["mele",190],["farina",75],["zucchero",55],["uova",1],["burro",45],["latte",40],["spezie",2],["limone",.3]],s:"Sbuccia le mele, tagliale a fettine e irrorale col succo di limone.|Monta uova e zucchero, unisci burro fuso, latte, farina e cannella.|Incorpora metà delle mele a cubetti e versa in tortiera imburrata; disponi il resto a raggiera sopra.|Inforna a 180° per 35 minuti, finché dorata e asciutta allo stecchino."}
 ];
 /* ================= stato ================= */
-var S={adulti:2,bambini:0,eta:"medi",budget:120,market:"conad",giorni:7,pasti:"entrambi",
+var S={adulti:2,bambini:0,eta:"medi",etaModo:"fascia",etaBambini:[],etaBambiniPersonalizzate:false,budget:120,market:"conad",giorni:7,pasti:"entrambi",
        colazione:true,avanzi:false,pantry:true,tempo:0,dieta:"onnivoro",esclusioni:{},
        fruttaColazione:true,fruttaPasti:true,pranzoPortata:"auto",cenaPortata:"auto",pranzoWeekend:false};
 var menu=[],checked={},extras=[],extraSeq=0,seed=(Date.now()%100000)+7,sheetCtx=null;
@@ -1196,7 +1205,29 @@ function eur0(x){return Math.round(x).toLocaleString("it-IT")+" €"}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function rng(){seed=(seed*1103515245+12345)%2147483648;return seed/2147483648}
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(rng()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
-function equiv(){var f=S.eta==="piccoli"?0.45:(S.eta==="grandi"?0.85:0.65);return S.adulti+S.bambini*f}
+function defaultChildAge(){return S.eta==="piccoli"?3:(S.eta==="grandi"?14:9)}
+function normalizeChildAges(){
+  if(!Array.isArray(S.etaBambini))S.etaBambini=[];
+  S.etaBambini=S.etaBambini.slice(0,8).map(function(v){return clampInt(v,0,17,defaultChildAge())});
+  while(S.etaBambini.length<S.bambini)S.etaBambini.push(defaultChildAge());
+  return S.etaBambini;
+}
+function childAgeFactor(age){
+  age=clampInt(age,0,17,9);
+  if(age===0)return 0.25;
+  if(age<=5)return 0.30+age*0.05;
+  if(age<=12)return [0,0,0,0,0,0,0.58,0.60,0.63,0.65,0.68,0.72,0.75][age];
+  return Math.min(1,0.80+(age-13)*0.05);
+}
+function equiv(){
+  if(S.etaModo==="singola"){
+    var ages=normalizeChildAges(),sum=0;
+    for(var i=0;i<S.bambini;i++)sum+=childAgeFactor(ages[i]);
+    return S.adulti+sum;
+  }
+  var f=S.eta==="piccoli"?0.45:(S.eta==="grandi"?0.85:0.65);
+  return S.adulti+S.bambini*f;
+}
 function market(){for(var i=0;i<MARKETS.length;i++)if(MARKETS[i].id===S.market)return MARKETS[i];return MARKETS[0]}
 function resolveId(id){
   if(S.esclusioni.glutine&&SUB_GLUTINE[id])id=SUB_GLUTINE[id];
@@ -1592,7 +1623,10 @@ function fmtBuy(x){
 /* ================= rendering ================= */
 function familyLabel(){
   var p=S.adulti+(S.adulti===1?" adulto":" adulti");
-  if(S.bambini>0)p+=" + "+S.bambini+(S.bambini===1?" bambino":" bambini");
+  if(S.bambini>0){
+    p+=" + "+S.bambini+(S.bambini===1?" bambino":" bambini");
+    if(S.etaModo==="singola")p+=" ("+normalizeChildAges().slice(0,S.bambini).map(function(a){return a===0?"<1":a}).join(" e ")+" anni)";
+  }
   return p;
 }
 function renderSummary(){
@@ -2345,7 +2379,7 @@ function segWire(id,attr,fn,destructive,hypoFn){
 }
 function stepperWire(minusId,plusId,numId,key,min,max){
   function upd(d){S[key]=Math.min(max,Math.max(min,S[key]+d));$(numId).textContent=S[key];
-    if(key==="bambini"){var show=S.bambini>0;$("eta-row").style.display=show?"flex":"none";$("eta-seg").style.display=show?"flex":"none";}
+    if(key==="bambini")syncEtaControls();
     renderAll();}
   $(minusId).addEventListener("click",function(){upd(-1)});
   $(plusId).addEventListener("click",function(){upd(1)});
@@ -2368,7 +2402,44 @@ function showView(name){
 
 stepperWire("adulti-minus","adulti-plus","adulti-num","adulti",1,8);
 stepperWire("bambini-minus","bambini-plus","bambini-num","bambini",0,8);
-segWire("eta-seg","data-eta",function(v){S.eta=v;renderAll()});
+function renderChildAgeControls(){
+  var box=$("eta-singola-list"),ages=normalizeChildAges(),html="";
+  for(var i=0;i<S.bambini;i++){
+    html+='<div class="child-age-row"><label for="eta-bambino-'+i+'">Bambino '+(i+1)+'</label><select id="eta-bambino-'+i+'" data-child-age="'+i+'" aria-label="Età del bambino '+(i+1)+'">';
+    for(var age=0;age<=17;age++)
+      html+='<option value="'+age+'"'+(ages[i]===age?" selected":"")+'>'+(age===0?"Meno di 1 anno":age+(age===1?" anno":" anni"))+'</option>';
+    html+='</select></div>';
+  }
+  box.innerHTML=html;
+  Array.prototype.forEach.call(box.querySelectorAll("select[data-child-age]"),function(sel){
+    sel.addEventListener("change",function(){
+      normalizeChildAges()[+sel.getAttribute("data-child-age")]=clampInt(sel.value,0,17,defaultChildAge());
+      S.etaBambiniPersonalizzate=true;
+      renderAll();
+    });
+  });
+}
+function syncEtaControls(){
+  var show=S.bambini>0;
+  normalizeChildAges();
+  $("eta-row").style.display=show?"flex":"none";
+  $("eta-modo-seg").style.display=show?"flex":"none";
+  $("eta-seg").style.display=show&&S.etaModo!=="singola"?"flex":"none";
+  $("eta-singola-list").style.display=show&&S.etaModo==="singola"?"grid":"none";
+  Array.prototype.forEach.call($("eta-modo-seg").querySelectorAll("button"),function(b){
+    b.setAttribute("aria-pressed",String(b.getAttribute("data-eta-modo")===S.etaModo));
+  });
+  Array.prototype.forEach.call($("eta-seg").querySelectorAll("button"),function(b){
+    b.setAttribute("aria-pressed",String(b.getAttribute("data-eta")===S.eta));
+  });
+  if(show&&S.etaModo==="singola")renderChildAgeControls();
+}
+segWire("eta-modo-seg","data-eta-modo",function(v){S.etaModo=v;syncEtaControls();renderAll()});
+segWire("eta-seg","data-eta",function(v){
+  S.eta=v;
+  if(!S.etaBambiniPersonalizzate)S.etaBambini=[];
+  syncEtaControls();renderAll();
+});
 segWire("dieta-seg","data-dieta",function(v){S.dieta=v;generate(false);toast("Menù rigenerato: "+v)},true,function(c,v){c.dieta=v});
 segWire("frutta-colazione-seg","data-frutta-colazione",function(v){
   S.fruttaColazione=v==="si";generate(false);
@@ -2607,6 +2678,10 @@ function applySettings(s){
   S.adulti=clampInt(s.adulti,1,8,2);
   S.bambini=clampInt(s.bambini,0,8,0);
   S.eta=["piccoli","medi","grandi"].indexOf(s.eta)>=0?s.eta:"medi";
+  S.etaModo=s.etaModo==="singola"?"singola":"fascia";
+  S.etaBambini=Array.isArray(s.etaBambini)?s.etaBambini.slice(0,8).map(function(v){return clampInt(v,0,17,defaultChildAge())}):[];
+  S.etaBambiniPersonalizzate=!!s.etaBambiniPersonalizzate;
+  normalizeChildAges();
   S.budget=clampInt(s.budget,10,1000,120);
   S.market=MARKETS.some(function(m){return m.id===s.market})?s.market:"conad";
   S.giorni=clampInt(s.giorni,5,7,7);
@@ -2734,11 +2809,11 @@ function loadLocal(){
 }
 function syncControls(){
   $("adulti-num").textContent=S.adulti;$("bambini-num").textContent=S.bambini;
-  var show=S.bambini>0;$("eta-row").style.display=show?"flex":"none";$("eta-seg").style.display=show?"flex":"none";
+  syncEtaControls();
   $("budget-amount").textContent=S.budget+" €";$("budget-range").value=Math.min(400,S.budget);$("budget-number").value=S.budget;
   function seg(id,attr,val){Array.prototype.forEach.call($(id).querySelectorAll("button"),function(b){
     b.setAttribute("aria-pressed",String(b.getAttribute(attr)===String(val)));});}
-  seg("eta-seg","data-eta",S.eta);seg("dieta-seg","data-dieta",S.dieta);
+  seg("dieta-seg","data-dieta",S.dieta);
   seg("giorni-seg","data-giorni",S.giorni);seg("pasti-seg","data-pasti",S.pasti);seg("tempo-seg","data-tempo",S.tempo);
   seg("frutta-colazione-seg","data-frutta-colazione",S.fruttaColazione?"si":"no");
   seg("frutta-pasti-seg","data-frutta-pasti",S.fruttaPasti?"si":"no");
@@ -2786,7 +2861,7 @@ $("btn-cancella-dati").addEventListener("click",function(){
     "Famiglia, budget, supermercato, menù, dispensa, ricette speciali e spunte salvati su questo telefono verranno cancellati e si riparte da zero. L'operazione non si può annullare (se vuoi, prima scarica la copia di sicurezza).",
     "Sì, cancella tutto",function(){
   try{localStorage.removeItem(LS_KEY)}catch(e){}
-  S={adulti:2,bambini:0,eta:"medi",budget:120,market:"conad",giorni:7,pasti:"entrambi",
+  S={adulti:2,bambini:0,eta:"medi",etaModo:"fascia",etaBambini:[],etaBambiniPersonalizzate:false,budget:120,market:"conad",giorni:7,pasti:"entrambi",
      colazione:true,avanzi:false,pantry:true,tempo:0,dieta:"onnivoro",esclusioni:{},
      fruttaColazione:true,fruttaPasti:true,pranzoPortata:"auto",cenaPortata:"auto",pranzoWeekend:false};
   checked={};checkedQty={};extras=[];extraSeq=0;specials=[];specialChecked={};specialCheckedQty={};locked={};manual={};

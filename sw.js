@@ -1,5 +1,5 @@
 // Menù e spesa — uso offline: cache della pagina e delle icone.
-const CACHE = 'menu-e-spesa-v1';
+const CACHE = 'menu-e-spesa-v2';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
